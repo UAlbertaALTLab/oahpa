@@ -76,6 +76,7 @@ http://giellatekno.uit.no/oahpa/sme/useoahpa/morfa.nno.html
 {% endblock %}
 
 {% block question %}
+	{# fbanados - Here is where we have to integrate sound for morpha game questions #}
 	{% if settings.gametype == "bare" %}
 		          {{ form.lemma }}
 		    {% comment %}
@@ -88,11 +89,29 @@ http://giellatekno.uit.no/oahpa/sme/useoahpa/morfa.nno.html
 		  {% endif %}
 		      {% endcomment %}
 	{% else %} {# Morfa-C #}
-        {{ form.question }}{% block question_mark %}{% endblock %}
+        <div style="display:inline;" id="questionSound{{form.prefix}}"></div> {{ form.question }}{% block question_mark %}{% endblock %}
 	      {% if settings.pos != "Pron" %}
-		    {% if form.lemma %} (<a href="#" class="link_tooltip" id="link_tooltip-{{ forloop.counter }}">{{ form.lemma }}</a>) {% endif %}
+		    {% if form.lemma %} ({# Hint: #}<a href="#" class="link_tooltip" id="link_tooltip-{{ forloop.counter }}">{{ form.lemma }}</a>) {% endif %}
 	      {% else %}
 	      {% endif %}
+		<script>
+			const searchParams{{form.prefix}} = new URLSearchParams();
+			searchParams{{form.prefix}}.append('q', '{{form.question}}');
+			searchParams{{form.prefix}}.append('exact', 'true');
+			const url{{form.prefix}} = new URL('https://speech-db.altlab.app/nehiyawetan/api/bulk_search');
+			url{{form.prefix}}.search = searchParams{{form.prefix}};
+			fetch(url{{form.prefix}}).then((response) =>{ return response.json()}).then((data) => {
+					const recordings = new Map();
+					data['matched_recordings'].forEach((recording) => recordings.set(recording.wordform, recording.recording_url))
+					if (recordings.has("{{form.question}}")){
+						const audio{{form.prefix}} = new Audio(recordings.get("{{form.question}}"));
+						$('#questionSound{{form.prefix}}').html("&#x1F508;");
+						$('#questionSound{{form.prefix}}')[0].addEventListener("click", () => {
+							audio{{form.prefix}}.play();
+						});
+					}
+				});
+		</script>
 	{% endif %}
 {% endblock %}
 
