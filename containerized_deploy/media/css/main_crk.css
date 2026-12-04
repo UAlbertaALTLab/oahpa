@@ -927,3 +927,10 @@ dd:hover .tooltip_question_id {
     font-size: 14pt;
     margin-right: 8px;
 }
+
+.oahpa-sound-fetch {
+	display:inline;
+}
+.oahpa-sound-fetch-answer {
+	display:inline;
+}

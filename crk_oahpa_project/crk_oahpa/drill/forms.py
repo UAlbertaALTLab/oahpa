@@ -1015,6 +1015,7 @@ class OahpaQuestion(forms.Form):
         """
         if self.correct_ans:
             self.correct_answers = self.correct_ans[:]
+
             if type(self.correct_answers) == list:
                 self.correct_answers = ", ".join(self.correct_answers)
 
@@ -1109,6 +1110,7 @@ class OahpaQuestion(forms.Form):
         else:
             self.correct_ans = accepted_answers
         self.correct_answers = ""
+        self.audio_answer = ""
         self.case = ""
         self.userans = userans_val
         self.correct_anslist = []
@@ -2013,12 +2015,13 @@ class ContextMorfaQuestion(OahpaQuestion):
         ["MAINV", "V-PRS", "V-PRT", "V-COND", "V-IMPRT", "TEST"]
     )  # added MAINV for crk
 
-    def generate_fields(self, answer_size, maxlength):
+    def generate_fields(self, answer_size, maxlength, correct_answers=''):
         self.fields["answer"] = forms.CharField(
             max_length=maxlength,
             widget=forms.TextInput(
                 attrs={
                     "size": answer_size,
+                    "data-oahpa-option": correct_answers
                 }
             ),
         )
@@ -2098,6 +2101,13 @@ class ContextMorfaQuestion(OahpaQuestion):
             self.correct_ans = self.correct_anslist[0]
 
         self.correct_anslist = [force_str(item) for item in accepted]
+
+        if self.correct_ans:
+            self.fields["answer"].widget.attrs['data-oahpa-option'] = self.correct_ans
+            self.audio_answer = self.correct_ans[:]
+            if type(self.audio_answer) == list:
+                self.audio_answer = self.audio_answer[0] if self.audio_answer else ""
+
 
         self.qattrs = {}
         self.aattrs = {}
